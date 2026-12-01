@@ -1,0 +1,38 @@
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-json
+      - id: check-merge-conflict
+      - id: detect-private-key
+
+  - repo: https://github.com/psf/black
+    rev: 24.10.0
+    hooks:
+      - id: black
+        files: ^(scripts|tests)/.*\.py$
+
+  - repo: https://github.com/pycqa/isort
+    rev: 5.13.2
+    hooks:
+      - id: isort
+        args: ["--profile", "black"]
+        files: ^(scripts|tests)/.*\.py$
+
+  - repo: local
+    hooks:
+      - id: pylint
+        name: pylint (scripts & tests)
+        entry: pylint --rcfile=.pylintrc
+        language: system
+        types: [python]
+        files: ^(scripts|tests)/.*\.py$
+      - id: eslint-api
+        name: eslint (api)
+        entry: npm run lint:api
+        language: system
+        pass_filenames: false
+        files: ^api/.*\.cjs$

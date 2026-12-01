@@ -1,0 +1,179 @@
+name: CI - Lint, Tests y Cobertura
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  static-analysis:
+    name: Analisis estatico (ESLint + TypeScript + Pylint)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          npm ci
+          pip install -r requirements.txt
+
+      - name: Run ESLint (API)
+        run: npm run lint:api
+
+      - name: Run TypeScript typecheck (Angular)
+        run: npm run typecheck
+
+      - name: Run Pylint (Python scripts and tests)
+        run: pylint --rcfile=.pylintrc scripts tests
+
+  unit-tests:
+    name: Pruebas unitarias (Vitest + Pytest)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          npm ci
+          pip install -r requirements.txt
+
+      - name: Run Angular unit tests with coverage
+        run: npm run test:ci
+
+      - name: Run Python unit tests
+        run: pytest tests/unit/
+
+      - name: Upload coverage summary artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pr-coverage-summary
+          path: coverage/MealPrep/coverage-summary.json
+          retention-days: 7
+
+  integration-tests:
+    name: Pruebas de integracion (Python Pytest vs API)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          npm ci
+          pip install -r requirements.txt
+
+      - name: Start API and run integration tests
+        run: |
+          cp .env.example .env
+          npm run api:reset
+          node api/server.cjs &
+          API_PID=$!
+          trap "kill $API_PID 2>/dev/null || true" EXIT
+
+          for i in $(seq 1 30); do
+            STATUS=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:3000/auth/me || true)
+            if [ "$STATUS" = "401" ]; then
+              echo "API lista en http://localhost:3000"
+              break
+            fi
+            sleep 1
+          done
+
+          API_BASE_URL=http://localhost:3000 pytest tests/integration/
+
+  coverage-check:
+    name: Verificacion de regresion de cobertura
+    needs: [unit-tests]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout PR head
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Download PR coverage summary
+        uses: actions/download-artifact@v4
+        with:
+          name: pr-coverage-summary
+          path: current-coverage
+
+      - name: Checkout base branch for comparison
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base-repo
+
+      - name: Compute base branch coverage
+        if: github.event_name == 'pull_request'
+        id: base_cov
+        run: |
+          if grep -q '"test:ci"' base-repo/package.json; then
+            npm --prefix base-repo ci
+            npm --prefix base-repo run test:ci
+            echo "base_file=base-repo/coverage/MealPrep/coverage-summary.json" >> "$GITHUB_OUTPUT"
+          else
+            echo "La rama base aun no tenia test:ci; usando .github/coverage-baseline.json"
+            echo "base_file=.github/coverage-baseline.json" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Fail if code coverage decreased
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            BASE_FILE="${{ steps.base_cov.outputs.base_file }}"
+          else
+            BASE_FILE=".github/coverage-baseline.json"
+          fi
+          python scripts/check_coverage.py \
+            --base "$BASE_FILE" \
+            --current current-coverage/coverage-summary.json \
+            --summary-out "$GITHUB_STEP_SUMMARY"
