@@ -49,3 +49,16 @@ Thumbs.db
 # API simulada (json-server): copia local que se modifica al usar la app
 .env
 /api/db.json
+/api/uploads/
+
+# Python (pruebas de integracion, BDD/Selenium y scripts de QA)
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+.venv/
+venv/
+reports/
+screenshots/

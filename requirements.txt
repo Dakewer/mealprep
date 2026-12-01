@@ -1,0 +1,11 @@
+# Dependencias de Python para análisis estático, pruebas de integración y pruebas de sistema (BDD + Selenium)
+pytest>=8.0.0
+pytest-cov>=4.1.0
+requests>=2.31.0
+websocket-client>=1.8.0
+behave>=1.2.6
+selenium>=4.17.0
+pylint>=3.0.0
+black>=24.0.0
+isort>=5.13.0
+pre-commit>=3.6.0

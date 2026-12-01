@@ -1,0 +1,72 @@
+name: System Tests - BDD y Selenium (Python)
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+
+jobs:
+  e2e-bdd-selenium:
+    name: Pruebas de sistema (Behave + Selenium)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          npm ci
+          pip install -r requirements.txt
+
+      - name: Start API and Angular app and run BDD tests
+        run: |
+          cp .env.example .env
+          npm run api:reset
+          node api/server.cjs &
+          API_PID=$!
+
+          npx ng serve --host localhost --port 4200 &
+          WEB_PID=$!
+
+          trap "kill $API_PID $WEB_PID 2>/dev/null || true" EXIT
+
+          for i in $(seq 1 30); do
+            STATUS=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:3000/auth/me || true)
+            if [ "$STATUS" = "401" ]; then
+              echo "API lista en http://localhost:3000"
+              break
+            fi
+            sleep 1
+          done
+
+          for i in $(seq 1 90); do
+            if curl -s -f http://localhost:4200 > /dev/null; then
+              echo "Frontend listo en http://localhost:4200"
+              break
+            fi
+            sleep 2
+          done
+
+          E2E_HEADLESS=true E2E_BASE_URL=http://localhost:4200 behave
+
+      - name: Upload failure screenshots
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-failure-screenshots
+          path: screenshots/
+          if-no-files-found: ignore

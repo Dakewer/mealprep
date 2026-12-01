@@ -1,0 +1,20 @@
+[MAIN]
+ignore=.git,__pycache__,node_modules,dist,.angular,coverage,.venv,venv
+
+[MESSAGES CONTROL]
+disable=
+    missing-module-docstring,
+    too-few-public-methods,
+    duplicate-code,
+    redefined-outer-name
+
+[TYPECHECK]
+ignored-modules=behave,selenium,selenium.webdriver
+
+[FORMAT]
+max-line-length=100
+
+[DESIGN]
+max-args=8
+max-positional-arguments=8
+max-locals=20
