@@ -23,14 +23,20 @@
     (dragleave)="onDragLeave($event)"
     (drop)="onDrop($event)"
   >
+    <label [for]="inputId" class="sr-only">
+      Seleccionar archivo adjunto (JPG, PNG, WEBP o PDF)
+    </label>
     <input
       #fileInput
+      [id]="inputId"
       type="file"
+      tabindex="-1"
       class="uploader__input"
       [accept]="acceptAttr"
       [disabled]="isUploading() || disabled()"
+      [attr.aria-invalid]="!!(validationError() || uploadError())"
+      [attr.aria-describedby]="describedByIds()"
       (change)="onFileSelected($event)"
-      aria-label="Seleccionar archivo adjunto (JPG, PNG, WEBP o PDF)"
     />
 
     <div class="uploader__dropzone-icon" aria-hidden="true">
@@ -44,7 +50,7 @@
     <p class="uploader__dropzone-title">
       Arrastra y suelta un archivo aquí
     </p>
-    <p class="uploader__dropzone-hint">
+    <p [id]="inputId + '-hint'" class="uploader__dropzone-hint">
       JPG, PNG, WEBP o PDF · Tamaño máximo 5 MB
     </p>
 
@@ -52,6 +58,7 @@
       type="button"
       class="btn btn--outline btn--sm"
       [disabled]="isUploading() || disabled()"
+      [attr.aria-describedby]="describedByIds()"
       (click)="openFileDialog()"
       appRipple
     >
@@ -61,21 +68,29 @@
 
   <!-- Error de validación en cliente -->
   @if (validationError(); as err) {
-    <div class="uploader__alert uploader__alert--error" role="alert">
+    <div
+      [id]="inputId + '-validation-error'"
+      class="uploader__alert uploader__alert--error"
+      role="alert"
+    >
       <span>{{ err }}</span>
     </div>
   }
 
   <!-- Error de subida (incluye 403) -->
   @if (uploadError(); as err) {
-    <div class="uploader__alert uploader__alert--error" role="alert">
+    <div
+      [id]="inputId + '-upload-error'"
+      class="uploader__alert uploader__alert--error"
+      role="alert"
+    >
       <span>{{ err }}</span>
     </div>
   }
 
   <!-- Aviso de cancelación -->
   @if (cancelNotice(); as notice) {
-    <div class="uploader__alert uploader__alert--info" role="status">
+    <div class="uploader__alert uploader__alert--info" role="status" aria-live="polite">
       <span>{{ notice }}</span>
     </div>
   }

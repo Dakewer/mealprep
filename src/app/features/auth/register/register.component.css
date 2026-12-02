@@ -10,11 +10,20 @@
   background-position: right 1rem center;
   padding-right: 2.5rem;
   cursor: pointer;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .form-select:focus {
   border-color: var(--clr-primary-500);
   box-shadow: 0 0 0 3px rgb(34 197 94 / 0.15);
+}
+
+.form-select:focus-visible {
+  outline: 2px solid var(--clr-primary-500);
+  outline-offset: 2px;
 }
 
 /* Password strength indicator */

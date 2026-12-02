@@ -288,6 +288,29 @@ h1, h2, h3, h4, h5, h6 {
   box-shadow: 0 0 0 3px rgb(34 197 94 / 0.15);
 }
 
+.form-input:focus-visible {
+  outline: 2px solid var(--clr-primary-500);
+  outline-offset: 2px;
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--clr-primary-500);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .form-input.is-invalid {
   border-color: var(--clr-error);
 }

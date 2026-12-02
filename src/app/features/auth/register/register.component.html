@@ -35,10 +35,11 @@
           autocomplete="name"
           aria-required="true"
           [attr.aria-invalid]="isFieldInvalid(name)"
+          [attr.aria-describedby]="isFieldInvalid(name) ? 'reg-name-error' : null"
         />
       </div>
       @if (isFieldInvalid(name)) {
-        <p class="form-error" role="alert">
+        <p id="reg-name-error" class="form-error" role="alert">
           @if (name.hasError('required'))  { El nombre es obligatorio. }
           @else if (name.hasError('minlength')) { El nombre debe tener al menos 2 caracteres. }
           @else if (name.hasError('maxlength')) { El nombre no puede superar los 60 caracteres. }
@@ -67,10 +68,11 @@
           autocomplete="email"
           aria-required="true"
           [attr.aria-invalid]="isFieldInvalid(email)"
+          [attr.aria-describedby]="isFieldInvalid(email) ? 'reg-email-error' : null"
         />
       </div>
       @if (isFieldInvalid(email)) {
-        <p class="form-error" role="alert">
+        <p id="reg-email-error" class="form-error" role="alert">
           @if (email.hasError('required')) { El correo es obligatorio. }
           @else if (email.hasError('email')) { Ingresa un correo válido. }
         </p>
@@ -121,19 +123,21 @@
           autocomplete="new-password"
           aria-required="true"
           [attr.aria-invalid]="isFieldInvalid(password)"
+          [attr.aria-describedby]="isFieldInvalid(password) ? 'reg-password-error' : null"
         />
         <button type="button" class="form-input-action"
           (click)="togglePassword()"
-          [attr.aria-label]="showPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'">
+          [attr.aria-label]="showPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+          [attr.aria-pressed]="showPassword()">
           @if (showPassword()) {
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
-              fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
               <line x1="1" y1="1" x2="23" y2="23"/>
             </svg>
           } @else {
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
-              fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
             </svg>
           }
@@ -157,7 +161,7 @@
       }
 
       @if (isFieldInvalid(password)) {
-        <p class="form-error" role="alert">
+        <p id="reg-password-error" class="form-error" role="alert">
           @if (password.hasError('required'))   { La contraseña es obligatoria. }
           @else if (password.hasError('minlength'))  { Debe tener al menos 8 caracteres. }
           @else if (password.hasError('pattern'))    { Debe incluir al menos una letra y un número. }
@@ -185,39 +189,44 @@
           autocomplete="new-password"
           aria-required="true"
           [attr.aria-invalid]="isFieldInvalid(confirmPassword) || isPasswordMismatch()"
+          [attr.aria-describedby]="(isFieldInvalid(confirmPassword) || isPasswordMismatch()) ? 'reg-confirm-error' : null"
         />
         <button type="button" class="form-input-action"
           (click)="toggleConfirmPassword()"
-          [attr.aria-label]="showConfirmPassword() ? 'Ocultar confirmación' : 'Mostrar confirmación'">
+          [attr.aria-label]="showConfirmPassword() ? 'Ocultar confirmación' : 'Mostrar confirmación'"
+          [attr.aria-pressed]="showConfirmPassword()">
           @if (showConfirmPassword()) {
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
-              fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
               <line x1="1" y1="1" x2="23" y2="23"/>
             </svg>
           } @else {
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
-              fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
             </svg>
           }
         </button>
       </div>
       @if (isFieldInvalid(confirmPassword) && confirmPassword.hasError('required')) {
-        <p class="form-error" role="alert">Confirma tu contraseña.</p>
+        <p id="reg-confirm-error" class="form-error" role="alert">Confirma tu contraseña.</p>
       } @else if (isPasswordMismatch()) {
-        <p class="form-error" role="alert">Las contraseñas no coinciden.</p>
+        <p id="reg-confirm-error" class="form-error" role="alert">Las contraseñas no coinciden.</p>
       }
     </div>
 
     <!-- Accept terms -->
     <div class="form-group">
-      <label class="auth-form__checkbox-label">
+      <label for="reg-terms" class="auth-form__checkbox-label">
         <input
+          id="reg-terms"
           type="checkbox"
           formControlName="acceptTerms"
           class="auth-form__checkbox"
           aria-required="true"
+          [attr.aria-invalid]="isFieldInvalid(acceptTerms)"
+          [attr.aria-describedby]="isFieldInvalid(acceptTerms) ? 'reg-terms-error' : null"
         />
         <span class="auth-form__checkbox-custom" aria-hidden="true"></span>
         <span>
@@ -228,7 +237,7 @@
         </span>
       </label>
       @if (isFieldInvalid(acceptTerms)) {
-        <p class="form-error" role="alert">Debes aceptar los términos para continuar.</p>
+        <p id="reg-terms-error" class="form-error" role="alert">Debes aceptar los términos para continuar.</p>
       }
     </div>
 

@@ -27,6 +27,7 @@
           formControlName="name"
           placeholder="Ej. Comida del lunes"
           autocomplete="off"
+          aria-required="true"
           [attr.aria-invalid]="isFieldInvalid('name')"
           [attr.aria-describedby]="nameErrorMessage ? 'plan-name-error' : null"
         />
@@ -66,7 +67,14 @@
           Agregar ingrediente <span class="required-mark" aria-hidden="true">*</span>
         </label>
         <div class="add-row">
-          <select id="ing-select" #sel [disabled]="isSaving()">
+          <select
+            id="ing-select"
+            #sel
+            [disabled]="isSaving()"
+            aria-required="true"
+            [attr.aria-invalid]="!!itemsErrorMessage"
+            [attr.aria-describedby]="itemsErrorMessage ? 'plan-items-error' : null"
+          >
             <option value="">Elige un ingrediente…</option>
             @for (ing of available(); track ing.id) {
               <option [value]="ing.id">{{ ing.name }} ({{ ing.calories }} kcal / 100g)</option>
@@ -94,12 +102,15 @@
           @for (row of rows(); track row.ingredientId; let i = $index) {
             <li class="item" [formGroupName]="i" [class.item--invalid]="!!itemGramsError(i)">
               <div class="item__head">
-                <span class="item__name">{{ row.ingredient.name }}</span>
+                <label [for]="'item-grams-' + i" class="item__name">{{ row.ingredient.name }}</label>
                 <div class="item__grams-control">
                   <input
+                    [id]="'item-grams-' + i"
                     type="number"
                     class="item__grams-input"
                     [attr.aria-label]="'Cantidad en gramos de ' + row.ingredient.name"
+                    [attr.aria-invalid]="!!itemGramsError(i)"
+                    [attr.aria-describedby]="itemGramsError(i) ? 'item-grams-error-' + i : null"
                     [min]="sliderMin"
                     [max]="sliderMax"
                     [step]="sliderStep"
@@ -120,9 +131,12 @@
                 </button>
               </div>
               <input
+                [id]="'item-range-' + i"
                 type="range"
                 class="item__slider"
                 [attr.aria-label]="'Gramos de ' + row.ingredient.name"
+                [attr.aria-valuetext]="row.grams + ' gramos'"
+                [attr.aria-describedby]="itemGramsError(i) ? 'item-grams-error-' + i : null"
                 [min]="sliderMin"
                 [max]="sliderMax"
                 [step]="sliderStep"
@@ -131,7 +145,7 @@
                 (input)="setGrams(row.ingredientId, +$any($event.target).value)"
               />
               @if (itemGramsError(i); as gramsErr) {
-                <p class="field__error item__error" role="alert">{{ gramsErr }}</p>
+                <p [id]="'item-grams-error-' + i" class="field__error item__error" role="alert">{{ gramsErr }}</p>
               }
             </li>
           }

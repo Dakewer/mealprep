@@ -347,12 +347,54 @@ import { RippleDirective } from '../../shared/directives/ripple.directive';
     @media (max-width: 768px) {
       .private-topbar {
         padding: 0.75rem 1rem;
+        flex-wrap: wrap;
+        gap: 0.5rem 0.75rem;
+      }
+      .private-topbar__left {
+        gap: 0.75rem;
+        min-width: 0;
+      }
+      .private-topbar__right {
+        gap: 0.5rem;
+        margin-left: auto;
       }
       .user-info {
         display: none;
       }
       .private-nav {
         gap: 0.25rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .private-topbar {
+        padding: 0.625rem 0.75rem;
+      }
+      .private-logo {
+        font-size: 1.0625rem;
+      }
+      .logo-icon-wrap {
+        width: 1.875rem;
+        height: 1.875rem;
+      }
+      .private-nav__link {
+        padding: 0.375rem 0.5rem;
+        font-size: 0.8125rem;
+      }
+      .connection-badge {
+        padding: 0.25rem 0.55rem;
+        font-size: 0.6875rem;
+      }
+      .user-avatar {
+        width: 1.875rem;
+        height: 1.875rem;
+        font-size: 0.75rem;
+      }
+      .logout-btn {
+        padding: 0.4rem 0.55rem;
+      }
+      .logout-btn span {
+        display: none;
       }
     }
   `],

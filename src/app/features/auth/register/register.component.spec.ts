@@ -75,6 +75,12 @@ describe('RegisterComponent', () => {
 
     const alerts = fixture.nativeElement.querySelectorAll('[role="alert"]');
     expect(alerts.length).toBeGreaterThanOrEqual(5);
+
+    expect(fixture.nativeElement.querySelector('#reg-name')?.getAttribute('aria-describedby')).toBe('reg-name-error');
+    expect(fixture.nativeElement.querySelector('#reg-email')?.getAttribute('aria-describedby')).toBe('reg-email-error');
+    expect(fixture.nativeElement.querySelector('#reg-password')?.getAttribute('aria-describedby')).toBe('reg-password-error');
+    expect(fixture.nativeElement.querySelector('#reg-confirm')?.getAttribute('aria-describedby')).toBe('reg-confirm-error');
+    expect(fixture.nativeElement.querySelector('#reg-terms')?.getAttribute('aria-describedby')).toBe('reg-terms-error');
   });
 
   it('valida formato de correo, longitud/patrón de contraseña y coincidencia de contraseñas', () => {

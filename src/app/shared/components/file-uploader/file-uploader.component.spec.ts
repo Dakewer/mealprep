@@ -54,7 +54,13 @@ describe('FileUploaderComponent', () => {
     fixture.detectChanges();
 
     const alert = fixture.nativeElement.querySelector('[role="alert"]') as HTMLElement | null;
+    const input = fixture.nativeElement.querySelector('input[type="file"]') as HTMLInputElement;
+    const label = fixture.nativeElement.querySelector(`label[for="${input.id}"]`) as HTMLLabelElement | null;
+
     expect(alert?.textContent).toContain('Formato no permitido');
+    expect(label).not.toBeNull();
+    expect(input.getAttribute('aria-invalid')).toBe('true');
+    expect(input.getAttribute('aria-describedby')).toContain(alert?.id ?? '');
     expect(component.selectedFile()).toBeNull();
     expect(uploadSpy).not.toHaveBeenCalled();
   });
