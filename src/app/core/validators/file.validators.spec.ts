@@ -52,7 +52,33 @@ describe('file.validators', () => {
     expect(emptyResult.error).toContain('vacío');
   });
 
-  it('formatea tamaños correctamente en B, KB y MB', () => {
+  it('acepta respaldo por extensión permitida cuando el navegador no reporta MIME y rechaza extensiones inválidas', () => {
+    const pngSinMime = makeFile('captura.PNG', '', 12_000);
+    const pdfSinMime = makeFile('menu.pdf', '', 24_000);
+    const zipSinMime = makeFile('comprimido.zip', '', 4_096);
+
+    expect(validateFile(pngSinMime)).toEqual({ valid: true, error: null });
+    expect(validateFile(pdfSinMime)).toEqual({ valid: true, error: null });
+
+    const zipResult = validateFile(zipSinMime);
+    expect(zipResult.valid).toBe(false);
+    expect(zipResult.code).toBe('invalid-type');
+  });
+
+  it('respeta límites personalizados de tamaño y tipos permitidos', () => {
+    const file = makeFile('foto.png', 'image/png', 200_000);
+    const sizeResult = validateFile(file, { maxSizeBytes: 100_000 });
+    expect(sizeResult.valid).toBe(false);
+    expect(sizeResult.code).toBe('file-too-large');
+
+    const typeResult = validateFile(file, { allowedTypes: ['application/pdf'] });
+    expect(typeResult.valid).toBe(false);
+    expect(typeResult.code).toBe('invalid-type');
+  });
+
+  it('formatea tamaños correctamente en B, KB y MB (y maneja valores inválidos)', () => {
+    expect(formatFileSize(-10)).toBe('0 B');
+    expect(formatFileSize(Number.NaN)).toBe('0 B');
     expect(formatFileSize(512)).toBe('512 B');
     expect(formatFileSize(2048)).toBe('2 KB');
     expect(formatFileSize(1536)).toBe('1.5 KB');
