@@ -30,6 +30,8 @@ npm start            # terminal 2: app en http://localhost:4200
 | `npm run api:reset` | Restaura `api/db.json` desde `api/db.seed.json` (borra planes y cuentas creados desde la app). **Debe ejecutarse con la API parada.** |
 | `npm start` | `ng serve` con el entorno de desarrollo. |
 | `npm test` | Pruebas unitarias con Vitest (`npm test -- --watch=false` para una sola corrida). |
+| `npm run e2e` | Pruebas E2E con Playwright contra la API real (requiere `.env.e2e` y la API levantada). |
+| `npm run e2e:report` | Abre el reporte HTML interactivo generado por la última ejecución de Playwright (`playwright-report/`). |
 | `npm run build` | Build de producción en `dist/`. |
 
 Los retrasos artificiales para ver los estados de carga se configuran con la variable opcional `API_DELAY_MS` (por ejemplo `API_DELAY_MS=800`) en el `.env`; no están en `.env.example` para no afectar al uso normal.
@@ -454,6 +456,36 @@ _Pendiente. Aquí se documentarán la lista, la ruta de detalle, el modal de con
   - `src/app/core/validators/file.validators.ts`: valida en cliente antes de enviar que el archivo no esté vacío, que su tipo MIME/extensión sea imagen (`image/jpeg`, `image/png`, `image/webp`) o `application/pdf` y que no supere `5 MB` (`MAX_FILE_SIZE_BYTES`), devolviendo errores claros en español y formateando tamaños (`formatFileSize`).
   - `FileUploaderComponent` (`src/app/shared/components/file-uploader/`): selección mediante `<input type="file">` y arrastrar y soltar (*drag & drop*), vista previa antes de subir (miniatura con `URL.createObjectURL` liberada automáticamente con `DestroyRef` para imágenes, y tarjeta de metadatos para PDF), barra y porcentaje de progreso en vivo consumiendo `HttpEventType.UploadProgress` de `FilesApiService.upload()`, botón `"Cancelar subida"` (`Subscription.unsubscribe()`), aviso sin conexión (`navigator.onLine` / `connectionOffline`) y manejo de `403` por `ApiError.status`.
   - Integrado en `plan-detail` envuelto en `*appCanManage="plan()!"` para respetar la regla de dueño y rol `admin`.
+- **Pruebas unitarias de formularios, validadores y directivas (`Entrega 5`)**:
+  - `plan.validators.spec.ts` y `file.validators.spec.ts`: cobertura de validadores personalizados (espacios en blanco, nombres duplicados en alta/edición, mínimo de ingredientes, rango de gramos numérico y por arreglo `PlanItem[]`, tipos MIME/extensiones permitidas, respaldo sin MIME y límite de 5 MB).
+  - `login.component.spec.ts`, `register.component.spec.ts` y `plan-builder.component.spec.ts`: verificación en DOM de errores por campo, atributos ARIA (`aria-invalid`, `aria-describedby`), botón de envío deshabilitado durante `isLoading()` / `isSaving()`, manejo de respuestas `401`/`409` y conservación de `returnUrl`.
+  - `has-role.directive.spec.ts`: visibilidad condicional según rol y dueño (`*appHasRole`, `*appCanManage`), plantillas `else` y reacción inmediata a login, cambio de rol y logout.
+- **Pruebas E2E con Playwright contra la API real (`Entrega 5`)**:
+  - Configuración base en `playwright.config.ts`, plantilla `.env.e2e.example` y helper `e2e/helpers/e2e-env.ts`. Las pruebas no usan mocks de red (`page.route`) ni contraseñas fijas en código.
+  - **Configuración inicial de `.env.e2e`**:
+    ```bash
+    cp .env.e2e.example .env.e2e          # en PowerShell: Copy-Item .env.e2e.example .env.e2e
+    npx playwright install chromium       # instala el navegador la primera vez
+    ```
+    Edita `.env.e2e` (ignorado por Git) con las variables de entorno:
+    - `E2E_BASE_URL` (por defecto `http://localhost:4200`)
+    - `E2E_API_URL` (por defecto `http://localhost:3000`)
+    - `E2E_USER_EMAIL` (ej. `carlos@deficcitto.com`)
+    - `E2E_USER_PASSWORD` (contraseña de la cuenta de prueba)
+  - **Cómo ejecutar los flujos E2E** (con `npm run api` activo en otra terminal; `playwright.config.ts` reutiliza `npm start` si ya está levantado o lo inicia automáticamente en `localhost:4200`):
+    ```bash
+    npm run e2e                                      # ejecuta todos los flujos y genera reporte HTML
+    npx playwright test e2e/crud-planes.spec.ts      # solo Flujo 1: CRUD completo de planes
+    npx playwright test e2e/archivos-realtime.spec.ts # solo Flujo 4: archivos adjuntos y tiempo real
+    npm run e2e:report                               # abre el reporte HTML en el navegador
+    ```
+  - **Flujos implementados**:
+    - `e2e/crud-planes.spec.ts`: inicio de sesión por la interfaz (`/auth/login`), alta de plan con nombre único (`Plan E2E <timestamp>`) e ingrediente, verificación en "Mis planes", edición en `/dashboard/planes/:id/editar` (`<nombre> Editado`), borrado con confirmación en `ConfirmModalComponent` y limpieza garantizada en `afterEach` contra la API real.
+    - `e2e/archivos-realtime.spec.ts`: creación de plan temporal (`Plan Archivo E2E <timestamp>`), subida de imagen PNG válida en `<app-file-uploader>`, verificación en galería, descarga autenticada por token, eliminación con confirmación y limpieza automática en `afterEach`; incluye prueba en tiempo real con dos `BrowserContext` simultáneos verificando que un plan creado en la ventana 1 aparece en la ventana 2 vía WebSocket **sin recargar la página**.
+- **Accesibilidad y diseño responsivo 375 px en formularios (`Entrega 5`)**:
+  - **Etiquetas y errores accesibles**: todos los inputs de `login`, `register`, `plan-builder`, `plan-edit` y `file-uploader` tienen `<label for="...">` (incluyendo los ingredientes dinámicos, el checkbox de términos y el `<input type="file">` con `.sr-only`) y vinculan sus errores mediante `aria-describedby`, `aria-invalid`, `role="alert"` y `aria-live="polite"`. Se añadieron `aria-pressed` y `aria-hidden="true"` en los botones de mostrar/ocultar contraseña y se conectaron los estilos compartidos en `RegisterComponent` (`styleUrls`) junto con la reactividad del indicador de fortaleza de contraseña.
+  - **Teclado y foco visible**: navegación completa con `Tab`, envío con `Enter`, cierre con `Escape` en `ConfirmModalComponent` y estilos `:focus-visible` consistentes en inputs, selects, enlaces y botones.
+  - **Diseño móvil a 375 px y consola limpia**: ajustes responsivos sin desbordamiento ni scroll horizontal en 375 px en formularios, modales, vista de detalle/edición y barra superior privada (`private-layout`), además de reemplazar `[innerHTML]` en `NotificationToastComponent` por SVGs nativos con `@switch` para eliminar la advertencia de sanitización en consola.
 
 ## 6. Flujo de trabajo del equipo
 
