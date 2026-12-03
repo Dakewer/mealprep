@@ -51,13 +51,25 @@
           </div>
         }
         @case ('crear') {
-          <app-plan-builder (saved)="setTab('planes')" />
+          @defer (on immediate) {
+            <app-plan-builder (saved)="setTab('planes')" />
+          } @placeholder {
+            <p class="dash-loading" role="status">Cargando creador de planes...</p>
+          }
         }
         @case ('planes') {
-          <app-plan-list (listGenerated)="setTab('compras')" (createRequested)="setTab('crear')" />
+          @defer (on immediate) {
+            <app-plan-list (listGenerated)="setTab('compras')" (createRequested)="setTab('crear')" />
+          } @placeholder {
+            <p class="dash-loading" role="status">Cargando mis planes...</p>
+          }
         }
         @case ('compras') {
-          <app-shopping-list (plansRequested)="setTab('planes')" />
+          @defer (on immediate) {
+            <app-shopping-list (plansRequested)="setTab('planes')" />
+          } @placeholder {
+            <p class="dash-loading" role="status">Cargando listas de compras...</p>
+          }
         }
       }
     </div>

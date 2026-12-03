@@ -1,4 +1,4 @@
-import { Component, signal, computed } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal, computed } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { DecimalPipe } from '@angular/common';
@@ -20,6 +20,7 @@ interface FeatureDetail {
   imports: [RouterLink, FormsModule, DecimalPipe, RippleDirective],
   templateUrl: './features-page.component.html',
   styleUrl: './features-page.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FeaturesPageComponent {
   // ── Simulador Interactivo de Ahorro ────────────────────────

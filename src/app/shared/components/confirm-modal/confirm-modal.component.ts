@@ -1,4 +1,5 @@
 import {
+  ChangeDetectionStrategy,
   Component,
   ElementRef,
   input,
@@ -12,6 +13,7 @@ import { RippleDirective } from '../../directives/ripple.directive';
   selector: 'app-confirm-modal',
   standalone: true,
   imports: [RippleDirective],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <dialog
       #dialog

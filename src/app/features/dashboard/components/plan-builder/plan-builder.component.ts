@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import {
   FormArray,
   FormBuilder,
@@ -32,6 +32,7 @@ export type IngredientItemGroup = FormGroup<{
   imports: [ReactiveFormsModule, MacroBarsComponent, RippleDirective],
   templateUrl: './plan-builder.component.html',
   styleUrl: './plan-builder.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PlanBuilderComponent implements HasUnsavedChanges {
   private fb        = inject(FormBuilder);

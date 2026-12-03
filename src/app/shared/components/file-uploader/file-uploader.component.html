@@ -89,6 +89,9 @@
             [src]="previewUrl()!"
             [alt]="'Vista previa de ' + file.name"
             class="uploader__preview-img"
+            width="96"
+            height="96"
+            decoding="async"
           />
         } @else {
           <div class="uploader__preview-doc" aria-hidden="true">

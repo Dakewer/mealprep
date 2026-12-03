@@ -1,10 +1,11 @@
-import { Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { SkeletonComponent } from '../skeleton/skeleton.component';
 
 @Component({
   selector: 'app-loading-state',
   standalone: true,
   imports: [SkeletonComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="loading-container" role="status" [attr.aria-label]="message()">
       @if (type() === 'skeleton-grid') {

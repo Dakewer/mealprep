@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { User } from '../../../core/models/app.models';
@@ -21,6 +21,7 @@ type ViewState = 'loading' | 'success' | 'error' | 'empty';
     EmptyStateComponent,
     ErrorStateComponent,
   ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="admin-users-page">
       <!-- Breadcrumb / Back button -->

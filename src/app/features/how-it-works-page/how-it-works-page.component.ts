@@ -1,4 +1,4 @@
-import { Component, signal, computed } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal, computed } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { DecimalPipe } from '@angular/common';
@@ -24,6 +24,7 @@ interface StorageTip {
   imports: [RouterLink, FormsModule, DecimalPipe, RippleDirective],
   templateUrl: './how-it-works-page.component.html',
   styleUrl: './how-it-works-page.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HowItWorksPageComponent {
   // ── 1. Mini Calculadora Rápida TDEE en Vivo ───────────────

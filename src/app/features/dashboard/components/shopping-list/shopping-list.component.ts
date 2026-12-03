@@ -1,4 +1,4 @@
-import { Component, inject, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, output } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { IngredientCategory, ShoppingItem, ShoppingList } from '../../../../core/models/app.models';
 import { NotificationService } from '../../../../core/services/notification.service';
@@ -13,6 +13,7 @@ const CATEGORY_ORDER: IngredientCategory[] = ['Verduras', 'Carnes', 'Abarrotes',
   imports: [DatePipe, RippleDirective],
   templateUrl: './shopping-list.component.html',
   styleUrl: './shopping-list.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ShoppingListComponent {
   private notif = inject(NotificationService);

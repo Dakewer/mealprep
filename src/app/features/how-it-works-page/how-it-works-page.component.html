@@ -263,7 +263,7 @@
         </header>
 
         <div class="faq-list">
-          @for (faq of faqs(); track $index) {
+          @for (faq of faqs(); track faq.question) {
             <div class="faq-item" [class.faq-item--open]="faq.open">
               <button
                 type="button"

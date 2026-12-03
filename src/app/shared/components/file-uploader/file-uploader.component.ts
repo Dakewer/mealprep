@@ -1,4 +1,5 @@
 import {
+  ChangeDetectionStrategy,
   Component,
   DestroyRef,
   ElementRef,
@@ -33,6 +34,7 @@ import { RippleDirective } from '../../directives/ripple.directive';
   imports: [RippleDirective],
   templateUrl: './file-uploader.component.html',
   styleUrl: './file-uploader.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FileUploaderComponent {
   private readonly filesApi = inject(FilesApiService);

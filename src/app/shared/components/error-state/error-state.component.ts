@@ -1,10 +1,11 @@
-import { Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { RippleDirective } from '../../directives/ripple.directive';
 
 @Component({
   selector: 'app-error-state',
   standalone: true,
   imports: [RippleDirective],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="error-card" role="alert" aria-live="assertive">
       <!-- Crossed cutlery forming an X icon -->

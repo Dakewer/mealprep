@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { NotificationService, Notification } from '../../../core/services/notification.service';
 
 @Component({
@@ -6,6 +6,7 @@ import { NotificationService, Notification } from '../../../core/services/notifi
   standalone: true,
   templateUrl: './notification-toast.component.html',
   styleUrl: './notification-toast.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NotificationToastComponent {
   notificationService = inject(NotificationService);
@@ -16,10 +17,6 @@ export class NotificationToastComponent {
 
   dismiss(id: string): void {
     this.notificationService.dismiss(id);
-  }
-
-  trackById(_: number, item: Notification): string {
-    return item.id;
   }
 
   getIcon(type: Notification['type']): string {
