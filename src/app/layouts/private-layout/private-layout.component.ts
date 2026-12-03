@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { RealtimeService } from '../../core/services/realtime.service';
@@ -9,6 +9,7 @@ import { RippleDirective } from '../../shared/directives/ripple.directive';
   selector: 'app-private-layout',
   standalone: true,
   imports: [RouterOutlet, RouterLink, RouterLinkActive, RippleDirective, HasRoleDirective],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="private-shell">
       <header class="private-topbar">
@@ -347,12 +348,47 @@ import { RippleDirective } from '../../shared/directives/ripple.directive';
     @media (max-width: 768px) {
       .private-topbar {
         padding: 0.75rem 1rem;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+      .private-topbar__left {
+        gap: 0.75rem;
+        min-width: 0;
+      }
+      .private-topbar__right {
+        gap: 0.5rem;
+        margin-left: auto;
       }
       .user-info {
         display: none;
       }
       .private-nav {
         gap: 0.25rem;
+      }
+      .private-nav__link {
+        padding: 0.4rem 0.6rem;
+        font-size: 0.8125rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .private-logo .logo-text {
+        font-size: 1.0625rem;
+      }
+      .connection-badge {
+        padding: 0.25rem 0.5rem;
+        font-size: 0.6875rem;
+      }
+      .logout-btn {
+        padding: 0.4rem 0.55rem;
+      }
+      .logout-btn span {
+        display: none;
+      }
+      .user-avatar {
+        width: 2rem;
+        height: 2rem;
+        font-size: 0.75rem;
       }
     }
   `],
