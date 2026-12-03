@@ -427,9 +427,44 @@ Entornos y URL base, json-server con datos de ejemplo, `PlansApiService`, `ApiEr
 
 **Archivos y tiempo real (`feature/archivos-realtime-capa`)**: endpoints de archivos con regla de dueño (`api/files.cjs`), canal WebSocket autenticado con JWT (`api/realtime.cjs`), `PlanAttachment`, `FilesApiService` y `RealtimeService`. Ver secciones 2.5, 2.6 y 3. Pruebas unitarias en `files-api.service.spec.ts` y `realtime.service.spec.ts`.
 
-### Lista con búsqueda y paginación, detalle y estados de interfaz (@Frijol75)
+### Lista con búsqueda y paginación, detalle, tiempo real, optimización y accesibilidad (@Frijol75)
 
-_Pendiente. Aquí se documentarán la lista, la ruta de detalle, el modal de confirmación al eliminar y los componentes de carga, error y vacío._
+- **Lista, detalle, estados de interfaz y tiempo real (`Entregas 2 a 4`)**:
+  - `PlanListComponent`, `PlanDetailComponent` (`/dashboard/planes/:id`), `ConfirmModalComponent` y estados reutilizables (`LoadingStateComponent`, `ErrorStateComponent`, `EmptyStateComponent`, `SkeletonComponent`).
+  - Indicador de estado de conexión en el header de `PrivateLayoutComponent` (`Conectado`, `Reconectando...` con pulso, `Desconectado`), resincronización automática al reconectar (`reconnecting` → `connected`), limpieza con `takeUntilDestroyed` / `DestroyRef` y galería de archivos adjuntos con miniatura/PDF, descarga, eliminación protegida con `*appCanManage` y avisos sin conexión.
+- **Optimización medida, Accesibilidad y Responsivo `375 px` (`Entrega 5` · rama `feature/optimizacion-a11y-lighthouse`)**:
+  - **Optimización 1 — Detección de cambios y listas**: `ChangeDetectionStrategy.OnPush` aplicado en los 27 componentes standalone de la aplicación, `items` memoizado con `computed()` en `SkeletonComponent` y llaves `track` estables en todos los `@for` (eliminando `track $index` y funciones por ciclo como `trackById`).
+  - **Optimización 2 — Fuentes, CSS e imágenes**: se retiró el `@import` bloqueante de Google Fonts en `src/styles.css` (que inyectaba ~16.6 kB de reglas `@font-face` no usadas en el CSS inicial) y se movió a `<link rel="preconnect">` + carga asíncrona en `src/index.html` con `display=swap`; todas las imágenes (`plan-list`, `plan-detail`, `file-uploader`) incluyen `alt`, `loading="lazy"`, `decoding="async"` y dimensiones explícitas (`width`/`height`) para evitar CLS.
+  - **Optimización 3 — Lazy loading y limpieza**: todas las rutas usan `loadComponent`; además, las pestañas secundarias del dashboard (`PlanBuilderComponent`, `PlanListComponent`, `ShoppingListComponent`) se cargan bajo demanda con `@defer`, y se eliminó CSS muerto de `dashboard.component.css` e inyecciones sin uso (`NutritionService` en `PlanDetailComponent`).
+  - **Accesibilidad y Landing**: reemplazo de todos los emojis en Landing y `PublicLayoutComponent` por iconos SVG vectoriales con `aria-hidden="true"`, contraste WCAG AA (≥ 4.5:1) en botones primarios/semánticos y en el botón `"Iniciar sesión"` del header/hero, `role="img"` en contenedores de estrellas con `aria-label`, foco visible global con `:focus-visible`, `aria-live="polite"` en `NotificationToastComponent` y `PrivateLayoutComponent`, metadatos SEO (`lang="es"`, `<meta name="description">`, `public/robots.txt`) y **0 scroll horizontal verificado a `375 px`** en `/`, `/caracteristicas`, `/como-funciona`, `/testimonios`, `/auth/login`, `/auth/register` y `/dashboard`.
+  - **Pruebas de estados contra la API**: `src/app/features/dashboard/components/plan-list/plan-list.component.spec.ts` cubre estados de **carga** (`GET /plans` pendiente), **error + reintento** (`500` y recuperación), **vacío** (`[]`) y **búsqueda sin coincidencias**.
+
+#### Comparativa de tamaño de bundle (`npm run build`)
+
+| Artefacto | Antes (raw / transfer) | Después (raw / transfer) | Cambio |
+|---|---|---|---|
+| **Bundle inicial total** | `331.80 kB` / `88.55 kB` | `321.27 kB` / `89.72 kB` | **-10.53 kB raw (-3.2%)** |
+| **`styles.css` (inicial)** | `22.22 kB` / `2.19 kB` | `5.61 kB` / `1.55 kB` | **-16.61 kB raw (-74.8%) / -29.2% transfer** |
+| **Chunk `dashboard-component`** | `47.12 kB` / `11.18 kB` | `15.62 kB` / `4.38 kB` | **-31.50 kB raw (-66.9%) / -60.8% transfer** (`@defer` en tabs) |
+
+#### Comparativa Lighthouse móvil (Antes vs. Después)
+
+Reportes completos (HTML y JSON) guardados en `docs/lighthouse/`:
+- Antes: `landing-before.report.html`, `dashboard-before.report.html`
+- Después: `landing-after.report.html`, `dashboard-after.report.html`
+
+| Vista | Métrica | Antes | Después | Delta |
+|---|---|---|---|---|
+| **Landing (`/`)** | Rendimiento (Performance) | 100 | **100** | = (meta ≥ 80) |
+| **Landing (`/`)** | Accesibilidad (Accessibility) | 92 | **100** | **+8** (meta ≥ 90) |
+| **Landing (`/`)** | Mejores prácticas (Best Practices) | 100 | **100** | = |
+| **Landing (`/`)** | SEO | 82 | **100** | **+18** |
+| **Landing (`/`)** | FCP / LCP / TBT / CLS | `0.6 s` / `0.6 s` / `20 ms` / `0.003` | **`0.6 s` / `0.6 s` / `10 ms` / `0.001`** | TBT **-50%**, CLS **-67%** |
+| **Dashboard (`/dashboard`)** | Rendimiento (Performance) | 100 | **100** | = (meta ≥ 80) |
+| **Dashboard (`/dashboard`)** | Accesibilidad (Accessibility) | 97 | **100** | **+3** (meta ≥ 90) |
+| **Dashboard (`/dashboard`)** | Mejores prácticas (Best Practices) | 96 | **96** | = |
+| **Dashboard (`/dashboard`)** | SEO | 82 | **100** | **+18** |
+| **Dashboard (`/dashboard`)** | FCP / LCP / TBT / CLS | `0.6 s` / `0.6 s` / `10 ms` / `0` | **`0.6 s` / `0.6 s` / `30 ms` / `0`** | CLS **0** |
 
 ### Formularios y validaciones (@LuisCacho-py)
 
