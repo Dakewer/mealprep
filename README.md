@@ -29,7 +29,10 @@ npm start            # terminal 2: app en http://localhost:4200
 | `npm run api` | Levanta la API con autenticación (Express + json-server montado para `/plans`) en el puerto 3000. Crea `api/db.json` desde la semilla si no existe. |
 | `npm run api:reset` | Restaura `api/db.json` desde `api/db.seed.json` (borra planes y cuentas creados desde la app). **Debe ejecutarse con la API parada.** |
 | `npm start` | `ng serve` con el entorno de desarrollo. |
-| `npm test` | Pruebas unitarias con Vitest (`npm test -- --watch=false` para una sola corrida). |
+| `npm test` | Pruebas unitarias y de componentes con Vitest (`npm test -- --watch=false` para una sola corrida). |
+| `npm run test:coverage` | Las mismas pruebas en una sola corrida, con reporte de cobertura (resumen en consola y HTML en `coverage/`). |
+| `npm run lint` | ESLint sobre la app Angular (TypeScript y plantillas, incluidas reglas de accesibilidad), las pruebas e2e y la API. |
+| `npm run build:local` | Build con optimización de producción que apunta a la API local (para medir con Lighthouse). |
 | `npm run e2e` | Pruebas E2E con Playwright contra la API real (requiere `.env.e2e` y la API levantada). |
 | `npm run e2e:report` | Abre el reporte HTML interactivo generado por la última ejecución de Playwright (`playwright-report/`). |
 | `npm run build` | Build de producción en `dist/`. |
@@ -516,6 +519,8 @@ Reportes completos (HTML y JSON) guardados en `docs/lighthouse/`:
     ```
   - **Flujos implementados**:
     - `e2e/crud-planes.spec.ts`: inicio de sesión por la interfaz (`/auth/login`), alta de plan con nombre único (`Plan E2E <timestamp>`) e ingrediente, verificación en "Mis planes", edición en `/dashboard/planes/:id/editar` (`<nombre> Editado`), borrado con confirmación en `ConfirmModalComponent` y limpieza garantizada en `afterEach` contra la API real.
+    - `e2e/sesion-redireccion.spec.ts`: ruta privada sin sesión que redirige al login y regresa a la ruta original, y credenciales inválidas con el mensaje que devuelve la API. Crea su propio plan y lo elimina.
+    - `e2e/permisos.spec.ts`: con un usuario `user`, el enlace de gestión de usuarios no aparece y `/admin/usuarios` muestra "Acceso denegado". No crea datos.
     - `e2e/archivos-realtime.spec.ts`: creación de plan temporal (`Plan Archivo E2E <timestamp>`), subida de imagen PNG válida en `<app-file-uploader>`, verificación en galería, descarga autenticada por token, eliminación con confirmación y limpieza automática en `afterEach`; incluye prueba en tiempo real con dos `BrowserContext` simultáneos verificando que un plan creado en la ventana 1 aparece en la ventana 2 vía WebSocket **sin recargar la página**.
 - **Accesibilidad y diseño responsivo 375 px en formularios (`Entrega 5`)**:
   - **Etiquetas y errores accesibles**: todos los inputs de `login`, `register`, `plan-builder`, `plan-edit` y `file-uploader` tienen `<label for="...">` (incluyendo los ingredientes dinámicos, el checkbox de términos y el `<input type="file">` con `.sr-only`) y vinculan sus errores mediante `aria-describedby`, `aria-invalid`, `role="alert"` y `aria-live="polite"`. Se añadieron `aria-pressed` y `aria-hidden="true"` en los botones de mostrar/ocultar contraseña y se conectaron los estilos compartidos en `RegisterComponent` (`styleUrls`) junto con la reactividad del indicador de fortaleza de contraseña.
@@ -528,9 +533,19 @@ Reportes completos (HTML y JSON) guardados en `docs/lighthouse/`:
 - Ramas: `feature/auth-api-capa` (Dakewer), `feature/archivos-realtime-capa` (Dakewer, archivos y tiempo real), `feature/lista-detalle` (Frijol75) y `feature/formularios` (LuisCacho-py). Para trabajo adicional, `feature/<tema>`.
 - Cada PR lo revisa **otro** integrante, con esta rotación: los PRs de Dakewer los revisa Frijol75, los de Frijol75 los revisa LuisCacho-py y los de LuisCacho-py los revisa Dakewer. Se necesita al menos una aprobación para mergear.
 - Los commits siguen el formato `tipo(ámbito): descripción` en español (`feat`, `fix`, `docs`, `test`, `chore`). Preferimos un commit por fase para que la revisión se pueda hacer commit por commit.
-- Antes de abrir un PR: `npm test -- --watch=false` y `npm run build` deben pasar (114 pruebas en esta entrega). Trae `main` a tu rama (`git merge origin/main`) para resolver conflictos antes de la revisión.
+- Antes de abrir un PR: `npm run lint`, `npm run build` y `npm run test:coverage` deben pasar. GitHub Actions (`.github/workflows/ci.yml`) corre esos tres pasos en cada PR hacia `main`; un PR en rojo no se fusiona. Trae `main` a tu rama (`git merge origin/main`) para resolver conflictos antes de la revisión.
 - Punto de conflicto frecuente: `app.routes.ts`. Los cambios en `app.models.ts`, `auth.service.ts`, `plan.service.ts` y `dashboard.component.ts` se coordinan con Dakewer.
 - **Orden de fusión**: los PR #6 (`feature/formularios`) y #7 (`feature/guards-vistas`) chocan entre sí en `app.routes.ts`, `auth.service.ts` y `dashboard.component.ts`. Este PR (`feature/auth-api-capa`) sale de `main` y no depende de ellos, pero reescribe `auth.service.ts`, así que debe fusionarse **antes** que #6 y #7 para que la resolución de conflictos sea en un solo sentido.
+
+## Datos previos para las pruebas e2e
+
+Usan la API de este repositorio (`npm run api`, puerto 3000). Solo necesitan la cuenta de prueba con rol `user` de la semilla; no requieren planes previos. No corren en GitHub Actions.
+
+## Problemas conocidos
+
+- `src/environments/environment.ts` todavía no tiene la URL pública de la API: hay que cambiar `apiBaseUrl` y `wsUrl` antes de desplegar.
+- Los reportes de Lighthouse del dashboard en `docs/lighthouse/` se generaron sin una API disponible, y la tabla de tamaños de bundle es anterior a la última integración. Falta repetir ambas mediciones.
+- Las limitaciones de autenticación están en la sección 4.7.
 
 ## 7. Estructura del proyecto
 
