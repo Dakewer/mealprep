@@ -216,4 +216,18 @@ describe('RealtimeService', () => {
 
     expect(all).toHaveLength(0);
   });
+
+  it('logout() durante un reintento pendiente cancela la reconexión', () => {
+    login();
+    create();
+    last().open();
+    last().drop(); // queda un reintento programado
+
+    auth.logout();
+    TestBed.tick();
+    vi.advanceTimersByTime(RECONNECT_MAX_MS * 2);
+
+    expect(FakeSocket.instances).toHaveLength(1);
+    expect(realtime.connectionStatus()).toBe('disconnected');
+  });
 });
