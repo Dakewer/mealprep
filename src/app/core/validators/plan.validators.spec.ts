@@ -43,6 +43,12 @@ describe('plan.validators (C1)', () => {
         duplicateName: { value: 'Cena Ligera' },
       });
     });
+
+    it('ignora valores vacíos o solo espacios (delegado a required/notBlank)', () => {
+      const validator = uniquePlanNameValidator(() => ['Desayuno Proteico']);
+      expect(validator(new FormControl(''))).toBeNull();
+      expect(validator(new FormControl('   '))).toBeNull();
+    });
   });
 
   describe('minIngredientsValidator', () => {
@@ -73,11 +79,39 @@ describe('plan.validators (C1)', () => {
     it('valida cantidades numéricas dentro y fuera del rango', () => {
       const validator = ingredientGramsRangeValidator(10, 600);
       expect(validator(new FormControl(100))).toBeNull();
+      expect(validator(new FormControl(10))).toBeNull();
+      expect(validator(new FormControl(600))).toBeNull();
       expect(validator(new FormControl(0))).toEqual({
         invalidGrams: { min: 10, max: 600, actual: 0 },
       });
       expect(validator(new FormControl(750))).toEqual({
         invalidGrams: { min: 10, max: 600, actual: 750 },
+      });
+      expect(validator(new FormControl(Number.NaN))).toEqual({
+        invalidGrams: { min: 10, max: 600, actual: Number.NaN },
+      });
+    });
+
+    it('valida arreglos de PlanItem verificando el rango de cada ingrediente', () => {
+      const validator = ingredientGramsRangeValidator(10, 600);
+      expect(
+        validator(
+          new FormControl([
+            { ingredientId: 'pollo', grams: 150 },
+            { ingredientId: 'arroz', grams: 80 },
+          ]),
+        ),
+      ).toBeNull();
+
+      expect(
+        validator(
+          new FormControl([
+            { ingredientId: 'pollo', grams: 150 },
+            { ingredientId: 'arroz', grams: 5 },
+          ]),
+        ),
+      ).toEqual({
+        invalidGrams: { min: 10, max: 600, actual: 5 },
       });
     });
   });

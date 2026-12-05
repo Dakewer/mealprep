@@ -52,6 +52,50 @@ describe('LoginComponent', () => {
     localStorage.clear();
   });
 
+  it('muestra errores por campo cuando el formulario se envía vacío o con datos inválidos y no llama a la API', async () => {
+    setup();
+
+    await component.onSubmit();
+    fixture.detectChanges();
+
+    const emailErr = fixture.nativeElement.querySelector('#email-error') as HTMLElement | null;
+    const pwErr = fixture.nativeElement.querySelector('#pw-error') as HTMLElement | null;
+    const emailInput = fixture.nativeElement.querySelector('#email') as HTMLInputElement;
+    const pwInput = fixture.nativeElement.querySelector('#password') as HTMLInputElement;
+
+    expect(emailErr?.textContent).toContain('El correo es obligatorio.');
+    expect(pwErr?.textContent).toContain('La contraseña es obligatoria.');
+    expect(emailInput.getAttribute('aria-invalid')).toBe('true');
+    expect(emailInput.getAttribute('aria-describedby')).toBe('email-error');
+    expect(pwInput.getAttribute('aria-invalid')).toBe('true');
+    expect(pwInput.getAttribute('aria-describedby')).toBe('pw-error');
+
+    // Correo inválido y contraseña demasiado corta (< 6 caracteres)
+    emailInput.value = 'correo-sin-arroba';
+    emailInput.dispatchEvent(new Event('input'));
+    pwInput.value = '123';
+    pwInput.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('#email-error')?.textContent).toContain('Ingresa un correo válido.');
+    expect(fixture.nativeElement.querySelector('#pw-error')?.textContent).toContain('al menos 6 caracteres');
+  });
+
+  it('alterna la visibilidad de la contraseña y actualiza aria-pressed', () => {
+    setup();
+    const pwInput = fixture.nativeElement.querySelector('#password') as HTMLInputElement;
+    const toggleBtn = fixture.nativeElement.querySelector('.form-input-action') as HTMLButtonElement;
+
+    expect(pwInput.type).toBe('password');
+    expect(toggleBtn.getAttribute('aria-pressed')).toBe('false');
+
+    toggleBtn.click();
+    fixture.detectChanges();
+
+    expect(pwInput.type).toBe('text');
+    expect(toggleBtn.getAttribute('aria-pressed')).toBe('true');
+  });
+
   it('deshabilita el botón mientras carga y muestra "Ingresando…"', async () => {
     setup();
     component.email.setValue('carlos@deficcitto.com');

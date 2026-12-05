@@ -132,6 +132,12 @@ describe('HasRoleDirective y CanManageDirective', () => {
     fixture.detectChanges();
     expect(el.querySelector('#manage-box')?.textContent).toContain('Botones CRUD');
     expect(el.querySelector('#fallback-manage')).toBeNull();
+
+    // 4. Logout → oculta gestión y vuelve al bloque else
+    auth.logout();
+    fixture.detectChanges();
+    expect(el.querySelector('#manage-box')).toBeNull();
+    expect(el.querySelector('#fallback-manage')?.textContent).toContain('Solo lectura');
   });
 });
 

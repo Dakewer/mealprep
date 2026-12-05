@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import {
   AbstractControl,
   FormBuilder,
@@ -22,7 +23,7 @@ function passwordMatchValidator(control: AbstractControl): ValidationErrors | nu
   standalone: true,
   imports: [ReactiveFormsModule, RouterLink, RippleDirective],
   templateUrl: './register.component.html',
-  styleUrl: './register.component.css',
+  styleUrls: ['../login/login.component.css', './register.component.css'],
 })
 export class RegisterComponent {
   private fb          = inject(FormBuilder);
@@ -85,9 +86,13 @@ export class RegisterComponent {
   get confirmPassword() { return this.registerForm.get('confirmPassword')!; }
   get acceptTerms()     { return this.registerForm.get('acceptTerms')!; }
 
+  private readonly passwordValue = toSignal(this.password.valueChanges, {
+    initialValue: this.password.value ?? '',
+  });
+
   /** Fuerza de contraseña: 0-4 */
   passwordStrength = computed<number>(() => {
-    const pw = this.password.value ?? '';
+    const pw = this.passwordValue() ?? '';
     if (!pw) return 0;
     let score = 0;
     if (pw.length >= 8)              score++;

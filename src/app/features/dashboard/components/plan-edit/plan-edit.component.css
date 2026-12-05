@@ -20,6 +20,8 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
 }
 
 .edit-logo {
@@ -31,6 +33,14 @@
   font-weight: 800;
   color: var(--clr-primary-600, #16a34a);
   text-decoration: none;
+  border-radius: 6px;
+}
+
+.edit-logo:focus-visible,
+.breadcrumbs a:focus-visible {
+  outline: 2px solid var(--clr-primary-500, #22c55e);
+  outline-offset: 2px;
+  border-radius: 4px;
 }
 
 .back-btn {
@@ -107,4 +117,20 @@
 
 .not-found-actions {
   margin-top: 0.5rem;
+}
+
+@media (max-width: 480px) {
+  .edit-topbar__container {
+    padding: 0.75rem 1rem;
+  }
+
+  .edit-main {
+    padding: 1rem 0.75rem 2rem;
+    gap: 1rem;
+  }
+
+  .not-found-card {
+    padding: 2rem 1.25rem;
+    margin: 1.5rem auto;
+  }
 }

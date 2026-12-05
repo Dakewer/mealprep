@@ -213,3 +213,33 @@
   background: #fee2e2;
   color: #dc2626;
 }
+
+.uploader__dropzone:focus-within {
+  border-color: var(--clr-primary-500, #22c55e);
+}
+
+@media (max-width: 480px) {
+  .uploader__dropzone {
+    padding: 1.15rem 0.85rem;
+  }
+
+  .uploader__preview {
+    padding: 0.75rem;
+    gap: 0.75rem;
+  }
+
+  .uploader__preview-meta {
+    min-width: 0;
+  }
+
+  .uploader__preview-actions {
+    width: 100%;
+    margin-left: 0;
+    flex-wrap: wrap;
+  }
+
+  .uploader__preview-actions .btn {
+    flex: 1;
+    min-width: 0;
+  }
+}

@@ -54,6 +54,8 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
 }
 
 .auth-form__forgot {
@@ -61,12 +63,20 @@
   font-weight: 500;
   color: var(--clr-primary-600);
   text-decoration: none;
+  border-radius: var(--radius-xs);
   transition: color var(--transition-fast);
 }
 
 .auth-form__forgot:hover {
   color: var(--clr-primary-700);
   text-decoration: underline;
+}
+
+.auth-form__forgot:focus-visible,
+.auth-form__link:focus-visible,
+.form-input-action:focus-visible {
+  outline: 2px solid var(--clr-primary-500);
+  outline-offset: 2px;
 }
 
 /* Password toggle button */
@@ -214,4 +224,19 @@
 .auth-form__link:hover {
   color: var(--clr-primary-700);
   text-decoration: underline;
+}
+
+@media (max-width: 480px) {
+  .auth-form__title {
+    font-size: 1.5rem;
+  }
+
+  .auth-form__checkbox-label {
+    align-items: flex-start;
+    line-height: 1.45;
+  }
+
+  .auth-form__checkbox-custom {
+    margin-top: 0.15rem;
+  }
 }

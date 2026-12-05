@@ -54,22 +54,53 @@ describe('PlanBuilderComponent (C2 y C3)', () => {
     http.verify();
   });
 
-  it('muestra errores por campo cuando se intenta guardar vacío', async () => {
+  it('muestra errores por campo en el DOM cuando se intenta guardar vacío o con valores inválidos', async () => {
     await component.save();
     fixture.detectChanges();
 
+    const nameErr = fixture.nativeElement.querySelector('#plan-name-error') as HTMLElement | null;
+    const itemsErr = fixture.nativeElement.querySelector('#plan-items-error') as HTMLElement | null;
+    const nameInput = fixture.nativeElement.querySelector('#plan-name') as HTMLInputElement;
+
     expect(component.nameErrorMessage).toBe('El nombre del plan es obligatorio.');
     expect(component.itemsErrorMessage).toBe('Agrega al menos un ingrediente a tu plan.');
+    expect(nameErr?.textContent).toContain('El nombre del plan es obligatorio.');
+    expect(itemsErr?.textContent).toContain('Agrega al menos un ingrediente a tu plan.');
+    expect(nameInput.getAttribute('aria-invalid')).toBe('true');
+    expect(nameInput.getAttribute('aria-describedby')).toBe('plan-name-error');
     expect(notifications.notifications().some(n => n.type === 'error')).toBe(true);
+
+    // Nombre con menos de 3 caracteres y descripción mayor a 240 caracteres
+    component.nameControl.setValue('AB');
+    component.nameControl.markAsTouched();
+    component.descriptionControl.setValue('x'.repeat(245));
+    component.descriptionControl.markAsTouched();
+    component.add('pollo');
+    component.setGrams('pollo', 5);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('#plan-name-error')?.textContent).toContain(
+      'al menos 3 caracteres',
+    );
+    expect(fixture.nativeElement.querySelector('#plan-desc-error')?.textContent).toContain(
+      'no puede superar los 240 caracteres',
+    );
+    expect(fixture.nativeElement.querySelector('.item__error')?.textContent).toContain(
+      'entre 10 g y 600 g',
+    );
   });
 
   it('impide usar un nombre de plan ya existente (validador personalizado)', () => {
     component.nameControl.setValue('  comida base ');
     component.nameControl.markAsTouched();
     component.nameControl.updateValueAndValidity();
+    fixture.detectChanges();
 
     expect(component.nameControl.hasError('duplicateName')).toBe(true);
     expect(component.nameErrorMessage).toContain('Ya existe un plan con este nombre');
+    expect(fixture.nativeElement.querySelector('#plan-name-error')?.textContent).toContain(
+      'Ya existe un plan con este nombre',
+    );
   });
 
   it('deshabilita el botón mientras se envía y limpia el formulario al crear con éxito', async () => {
@@ -77,11 +108,18 @@ describe('PlanBuilderComponent (C2 y C3)', () => {
     component.descriptionControl.setValue('Cena rápida');
     component.add('pollo');
     component.setGrams('pollo', 180);
+    fixture.detectChanges();
 
     expect(component.hasUnsavedChanges()).toBe(true);
 
     const savePromise = component.save();
+    fixture.detectChanges();
+
+    const submitBtn = fixture.nativeElement.querySelector('button[type="submit"]') as HTMLButtonElement;
     expect(component.isSaving()).toBe(true);
+    expect(submitBtn.disabled).toBe(true);
+    expect(submitBtn.getAttribute('aria-busy')).toBe('true');
+    expect(submitBtn.textContent).toContain('Guardando…');
 
     const req = http.expectOne(`${BASE}/plans`);
     expect(req.request.method).toBe('POST');
@@ -90,7 +128,10 @@ describe('PlanBuilderComponent (C2 y C3)', () => {
     req.flush({ ...req.request.body, id: 'plan-99' });
 
     await savePromise;
+    fixture.detectChanges();
+
     expect(component.isSaving()).toBe(false);
+    expect(submitBtn.disabled).toBe(false);
     expect(component.nameControl.value).toBe('');
     expect(component.items().length).toBe(0);
     expect(component.hasUnsavedChanges()).toBe(false);
