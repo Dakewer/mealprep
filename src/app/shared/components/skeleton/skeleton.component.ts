@@ -1,14 +1,15 @@
-import { Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
 export type SkeletonVariant = 'text' | 'rect' | 'circle' | 'card' | 'plan-card' | 'plan-grid';
 
 @Component({
   selector: 'app-skeleton',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (variant() === 'plan-grid') {
       <div class="skeleton-grid" role="status" aria-busy="true" [attr.aria-label]="ariaLabel()">
-        @for (item of items(); track $index) {
+        @for (item of items(); track item) {
           <div class="skeleton-plan-card">
             <div class="skeleton-plan-head">
               <div class="skeleton-line skeleton-title"></div>
@@ -218,5 +219,5 @@ export class SkeletonComponent {
   count = input<number>(3);
   ariaLabel = input<string>('Cargando contenido...');
 
-  items = () => Array.from({ length: this.count() });
+  items = computed(() => Array.from({ length: this.count() }, (_, i) => i));
 }

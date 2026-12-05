@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivityLevel, Objective, Sex, UserProfile } from '../../../../core/models/app.models';
 import { NotificationService } from '../../../../core/services/notification.service';
@@ -11,6 +11,7 @@ import { RippleDirective } from '../../../../shared/directives/ripple.directive'
   imports: [ReactiveFormsModule, RippleDirective],
   templateUrl: './tdee-calculator.component.html',
   styleUrl: './tdee-calculator.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TdeeCalculatorComponent {
   private fb    = inject(FormBuilder);

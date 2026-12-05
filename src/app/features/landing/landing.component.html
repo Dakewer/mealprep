@@ -11,8 +11,14 @@
   <div class="hero__container container">
     <!-- Left: Copy + CTAs -->
     <div class="hero__copy">
-      <div class="hero__badge" aria-label="Planificación inteligente de comidas">
-        <span aria-hidden="true">🥗</span> Planificación inteligente de comidas
+      <div class="hero__badge">
+        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24"
+          fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+          stroke-linejoin="round" aria-hidden="true">
+          <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+          <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+        </svg>
+        <span>Planificación inteligente de comidas</span>
       </div>
 
       <h1 class="hero__title">
@@ -36,7 +42,7 @@
             <polyline points="12 5 19 12 12 19"/>
           </svg>
         </a>
-        <a routerLink="/auth/login" class="btn btn--ghost btn--xl">
+        <a routerLink="/auth/login" class="btn btn--ghost btn--xl hero__login-btn">
           Iniciar sesión
         </a>
       </div>
@@ -68,7 +74,19 @@
         <div class="macro-card__macros">
           <div class="macro-item">
             <div class="macro-item__header">
-              <span class="macro-item__name">💪 Proteínas</span>
+              <span class="macro-item__name">
+                <svg class="macro-item__icon macro-item__icon--protein" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M6.5 6.5h11"/>
+                  <path d="M6.5 17.5h11"/>
+                  <path d="M4 9.5v5"/>
+                  <path d="M20 9.5v5"/>
+                  <path d="M2 11v2"/>
+                  <path d="M22 11v2"/>
+                  <path d="M6.5 6.5v11"/>
+                  <path d="M17.5 6.5v11"/>
+                </svg>
+                <span>Proteínas</span>
+              </span>
               <span class="macro-item__values">144g <span class="macro-item__total">/ 200g</span></span>
             </div>
             <div class="macro-item__bar" role="progressbar" aria-valuenow="72" aria-valuemin="0" aria-valuemax="100" aria-label="Proteínas 72%">
@@ -78,7 +96,12 @@
 
           <div class="macro-item">
             <div class="macro-item__header">
-              <span class="macro-item__name">🌾 Carbohidratos</span>
+              <span class="macro-item__name">
+                <svg class="macro-item__icon macro-item__icon--carbs" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+                </svg>
+                <span>Carbohidratos</span>
+              </span>
               <span class="macro-item__values">174g <span class="macro-item__total">/ 300g</span></span>
             </div>
             <div class="macro-item__bar" role="progressbar" aria-valuenow="58" aria-valuemin="0" aria-valuemax="100" aria-label="Carbohidratos 58%">
@@ -88,7 +111,12 @@
 
           <div class="macro-item">
             <div class="macro-item__header">
-              <span class="macro-item__name">🥑 Grasas</span>
+              <span class="macro-item__name">
+                <svg class="macro-item__icon macro-item__icon--fat" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+                </svg>
+                <span>Grasas</span>
+              </span>
               <span class="macro-item__values">31g <span class="macro-item__total">/ 70g</span></span>
             </div>
             <div class="macro-item__bar" role="progressbar" aria-valuenow="45" aria-valuemin="0" aria-valuemax="100" aria-label="Grasas 45%">
@@ -129,7 +157,11 @@
 
       <!-- Floating badge -->
       <div class="hero__floating-badge" aria-hidden="true">
-        <span>🔥</span>
+        <span class="hero__floating-badge-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>
+          </svg>
+        </span>
         <div>
           <p class="hero__floating-badge-title">TDEE calculado</p>
           <p class="hero__floating-badge-value">2,200 kcal / día</p>
@@ -144,7 +176,37 @@
   <div class="stats__container container">
     @for (stat of stats; track stat.label) {
       <div class="stats__item">
-        <span class="stats__icon" aria-hidden="true">{{ stat.icon }}</span>
+        <span class="stats__icon" aria-hidden="true">
+          @switch (stat.icon) {
+            @case ('users') {
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+                <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+              </svg>
+            }
+            @case ('chart') {
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="20" x2="18" y2="10"/>
+                <line x1="12" y1="20" x2="12" y2="4"/>
+                <line x1="6" y1="20" x2="6" y2="14"/>
+              </svg>
+            }
+            @case ('star') {
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+              </svg>
+            }
+            @case ('target') {
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <circle cx="12" cy="12" r="6"/>
+                <circle cx="12" cy="12" r="2"/>
+              </svg>
+            }
+          }
+        </span>
         <div>
           <p class="stats__value">{{ stat.value }}</p>
           <p class="stats__label">{{ stat.label }}</p>
@@ -171,7 +233,57 @@
     <ul class="features__grid" role="list">
       @for (feature of features; track feature.title) {
         <li class="feature-card">
-          <div class="feature-card__icon" aria-hidden="true">{{ feature.icon }}</div>
+          <div class="feature-card__icon" aria-hidden="true">
+            @switch (feature.icon) {
+              @case ('utensils') {
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/>
+                  <path d="M7 2v20"/>
+                  <path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>
+                </svg>
+              }
+              @case ('clock') {
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"/>
+                  <polyline points="12 6 12 12 16 14"/>
+                </svg>
+              }
+              @case ('wallet') {
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/>
+                  <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>
+                </svg>
+              }
+              @case ('cart') {
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="9" cy="21" r="1"/>
+                  <circle cx="20" cy="21" r="1"/>
+                  <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+                </svg>
+              }
+              @case ('sliders') {
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="4" y1="21" x2="4" y2="14"/>
+                  <line x1="4" y1="10" x2="4" y2="3"/>
+                  <line x1="12" y1="21" x2="12" y2="12"/>
+                  <line x1="12" y1="8" x2="12" y2="3"/>
+                  <line x1="20" y1="21" x2="20" y2="16"/>
+                  <line x1="20" y1="12" x2="20" y2="3"/>
+                  <line x1="1" y1="14" x2="7" y2="14"/>
+                  <line x1="9" y1="8" x2="15" y2="8"/>
+                  <line x1="17" y1="16" x2="23" y2="16"/>
+                </svg>
+              }
+              @case ('grid') {
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="7" height="7" rx="1"/>
+                  <rect x="14" y="3" width="7" height="7" rx="1"/>
+                  <rect x="14" y="14" width="7" height="7" rx="1"/>
+                  <rect x="3" y="14" width="7" height="7" rx="1"/>
+                </svg>
+              }
+            }
+          </div>
           <h3 class="feature-card__title">{{ feature.title }}</h3>
           <p class="feature-card__description">{{ feature.description }}</p>
         </li>
@@ -198,7 +310,34 @@
       @for (step of steps; track step.number) {
         <li class="step">
           <div class="step__number" aria-hidden="true">{{ step.number }}</div>
-          <div class="step__icon" aria-hidden="true">{{ step.icon }}</div>
+          <div class="step__icon" aria-hidden="true">
+            @switch (step.icon) {
+              @case ('clipboard') {
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+                  <rect x="8" y="2" width="8" height="4" rx="1" ry="1"/>
+                  <path d="M9 12h6"/>
+                  <path d="M9 16h4"/>
+                </svg>
+              }
+              @case ('calendar') {
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                  <line x1="16" y1="2" x2="16" y2="6"/>
+                  <line x1="8" y1="2" x2="8" y2="6"/>
+                  <line x1="3" y1="10" x2="21" y2="10"/>
+                  <path d="m9 16 2 2 4-4"/>
+                </svg>
+              }
+              @case ('bag') {
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/>
+                  <line x1="3" y1="6" x2="21" y2="6"/>
+                  <path d="M16 10a4 4 0 0 1-8 0"/>
+                </svg>
+              }
+            }
+          </div>
           <h3 class="step__title">{{ step.title }}</h3>
           <p class="step__description">{{ step.description }}</p>
         </li>
@@ -226,9 +365,11 @@
     <ul class="testimonials__grid" role="list">
       @for (testimonial of testimonials; track testimonial.name) {
         <li class="testimonial-card">
-          <div class="testimonial-card__stars" aria-label="{{ testimonial.rating }} estrellas de 5">
-            @for (star of getStars(testimonial.rating); track $index) {
-              <span aria-hidden="true">{{ star }}</span>
+          <div class="testimonial-card__stars" role="img" [attr.aria-label]="testimonial.rating + ' estrellas de 5'">
+            @for (star of getStars(testimonial.rating); track star) {
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+              </svg>
             }
           </div>
           <blockquote class="testimonial-card__quote">

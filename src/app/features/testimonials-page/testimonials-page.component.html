@@ -225,9 +225,9 @@
           <article class="story-card">
             <!-- Top bar -->
             <div class="sc-top">
-              <div class="sc-stars" aria-label="{{ story.rating }} estrellas">
-                @for (s of getStars(story.rating); track $index) {
-                  <span>★</span>
+              <div class="sc-stars" role="img" [attr.aria-label]="story.rating + ' estrellas de 5'">
+                @for (s of getStars(story.rating); track s) {
+                  <span aria-hidden="true">★</span>
                 }
               </div>
               <span class="sc-benefit-badge">{{ story.keyBenefit }}</span>

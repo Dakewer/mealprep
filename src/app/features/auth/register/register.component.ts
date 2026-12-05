@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import {
   AbstractControl,
@@ -24,6 +24,7 @@ function passwordMatchValidator(control: AbstractControl): ValidationErrors | nu
   imports: [ReactiveFormsModule, RouterLink, RippleDirective],
   templateUrl: './register.component.html',
   styleUrls: ['../login/login.component.css', './register.component.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RegisterComponent {
   private fb          = inject(FormBuilder);

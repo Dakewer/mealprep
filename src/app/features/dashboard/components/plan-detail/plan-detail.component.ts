@@ -1,4 +1,5 @@
 import {
+  ChangeDetectionStrategy,
   Component,
   DestroyRef,
   computed,
@@ -18,7 +19,6 @@ import { ConnectionStatus, NutritionPlan, PlanAttachment, RealtimeMessage } from
 import { AuthService } from '../../../../core/services/auth.service';
 import { FilesApiService, saveBlob } from '../../../../core/services/files-api.service';
 import { NotificationService } from '../../../../core/services/notification.service';
-import { NutritionService } from '../../../../core/services/nutrition.service';
 import {
   PlanService,
   extractRealtimeAttachment,
@@ -55,12 +55,12 @@ import { RippleDirective } from '../../../../shared/directives/ripple.directive'
   ],
   templateUrl: './plan-detail.component.html',
   styleUrl: './plan-detail.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PlanDetailComponent {
   private route      = inject(ActivatedRoute);
   private router     = inject(Router);
   private notif      = inject(NotificationService);
-  private nutrition  = inject(NutritionService);
   private plansApi   = inject(PlansApiService);
   private filesApi   = inject(FilesApiService);
   private realtime   = inject(RealtimeService);

@@ -58,18 +58,18 @@
   <!-- ══ ESTADOS DE UI (B1) ═════════════════════════════════════ -->
 
   <!-- Estado 1: Cargando con Skeleton (B1) -->
-  @if (isLoading()) {
-    <div class="loading-state-wrapper">
+  @if (showLoading()) {
+    <div class="loading-state-wrapper" data-testid="plan-list-loading">
       <app-loading-state type="skeleton-grid" [count]="pageSize()" message="Cargando tus planes guardados..." />
     </div>
   }
 
   <!-- Estado 2: Error con cubiertos cruzados (B1) -->
-  @else if (hasError()) {
-    <div class="error-state-wrapper">
+  @else if (showError()) {
+    <div class="error-state-wrapper" data-testid="plan-list-error">
       <app-error-state
         title="No pudimos cargar tus planes"
-        message="Ocurrió un error al consultar tus planes guardados. Intenta de nuevo."
+        [message]="effectiveErrorMessage()"
         retryLabel="Reintentar carga"
         (retry)="retryLoad()"
       />
@@ -78,23 +78,27 @@
 
   <!-- Estado 3: Lista vacía global (B1) -->
   @else if (plans.plans().length === 0) {
-    <app-empty-state
-      title="Todavía no tienes planes guardados"
-      message="Diseña tu primer plan de comidas con cálculo de macros exacto y porciones balanceadas."
-      actionLabel="Crear mi primer plan"
-      (action)="createRequested.emit()"
-    />
+    <div data-testid="plan-list-empty">
+      <app-empty-state
+        title="Todavía no tienes planes guardados"
+        message="Diseña tu primer plan de comidas con cálculo de macros exacto y porciones balanceadas."
+        actionLabel="Crear mi primer plan"
+        (action)="createRequested.emit()"
+      />
+    </div>
   }
 
   <!-- Estado 4: Sin resultados en la búsqueda actual (B1 + B2) -->
   @else if (filteredPlans().length === 0) {
-    <app-empty-state
-      customIcon="search"
-      title="Sin coincidencias para tu búsqueda"
-      [message]="'No encontramos ningún plan que coincida con &quot;' + debouncedSearch() + '&quot;. Intenta con otro nombre o ingrediente.'"
-      actionLabel="Limpiar búsqueda"
-      (action)="clearSearch()"
-    />
+    <div data-testid="plan-list-empty-search">
+      <app-empty-state
+        customIcon="search"
+        title="Sin coincidencias para tu búsqueda"
+        [message]="'No encontramos ningún plan que coincida con &quot;' + debouncedSearch() + '&quot;. Intenta con otro nombre o ingrediente.'"
+        actionLabel="Limpiar búsqueda"
+        (action)="clearSearch()"
+      />
+    </div>
   }
 
   <!-- ══ LISTA DE PLANES Y PAGINACIÓN (B2) ══════════════════════ -->
@@ -114,7 +118,10 @@
                 [src]="resolveAttachmentUrl(cover)"
                 [alt]="'Portada de ' + plan.name"
                 class="plan__cover-img"
+                width="320"
+                height="136"
                 loading="lazy"
+                decoding="async"
                 data-testid="plan-cover-thumbnail"
               />
             </a>

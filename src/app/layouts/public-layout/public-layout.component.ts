@@ -1,4 +1,4 @@
-import { Component, signal, inject, HostListener } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal, inject, HostListener } from '@angular/core';
 import { RouterLink, RouterOutlet, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { RippleDirective } from '../../shared/directives/ripple.directive';
@@ -9,6 +9,7 @@ import { RippleDirective } from '../../shared/directives/ripple.directive';
   imports: [RouterLink, RouterOutlet, RouterLinkActive, RippleDirective],
   templateUrl: './public-layout.component.html',
   styleUrl: './public-layout.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PublicLayoutComponent {
   authService = inject(AuthService);

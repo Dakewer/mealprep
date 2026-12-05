@@ -1,4 +1,5 @@
 import {
+  ChangeDetectionStrategy,
   Component,
   DestroyRef,
   computed,
@@ -50,6 +51,7 @@ import { LoadingStateComponent } from '../../../../shared/components/loading-sta
   ],
   templateUrl: './plan-list.component.html',
   styleUrl: './plan-list.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PlanListComponent {
   private notif       = inject(NotificationService);
@@ -68,6 +70,18 @@ export class PlanListComponent {
   isLoading = signal<boolean>(false);
   hasError = signal<boolean>(false);
   errorMessage = signal<string>('');
+  readonly showLoading = computed(
+    () => this.isLoading() || this.plans.plansStatus() === 'loading',
+  );
+  readonly showError = computed(
+    () => this.hasError() || this.plans.plansStatus() === 'error',
+  );
+  readonly effectiveErrorMessage = computed(
+    () =>
+      this.errorMessage() ||
+      this.plans.plansError()?.message ||
+      'Ocurrió un error al consultar tus planes guardados. Intenta de nuevo.',
+  );
   readonly isOffline = computed(() => this.realtime.isOffline?.() ?? this.realtime.connectionStatus() === 'disconnected');
 
   // ── Búsqueda con Debounce (B2) ──────────────────────────

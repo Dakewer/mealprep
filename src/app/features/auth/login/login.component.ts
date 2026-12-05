@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService, SESSION_EXPIRED_MESSAGE } from '../../../core/services/auth.service';
@@ -10,6 +10,7 @@ import { RippleDirective } from '../../../shared/directives/ripple.directive';
   imports: [ReactiveFormsModule, RouterLink, RippleDirective],
   templateUrl: './login.component.html',
   styleUrl: './login.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LoginComponent {
   private fb          = inject(FormBuilder);

@@ -1,11 +1,12 @@
 <section
   class="toast-container"
   aria-live="polite"
+  aria-relevant="additions text"
   aria-atomic="false"
   aria-label="Notificaciones"
 >
-  @for (notif of notifications; track trackById($index, notif)) {
-    <article class="toast toast--{{ notif.type }}" role="alert">
+  @for (notif of notifications; track notif.id) {
+    <article class="toast toast--{{ notif.type }}" [attr.role]="notif.type === 'error' ? 'alert' : 'status'">
       <div class="toast__icon" aria-hidden="true">
         @switch (notif.type) {
           @case ('success') {

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { RippleDirective } from '../../shared/directives/ripple.directive';
 
@@ -6,6 +6,7 @@ import { RippleDirective } from '../../shared/directives/ripple.directive';
   selector: 'app-not-found',
   standalone: true,
   imports: [RouterLink, RippleDirective],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="not-found-page">
       <div class="not-found-card" role="alert" aria-live="assertive">

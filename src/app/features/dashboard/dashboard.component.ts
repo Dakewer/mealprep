@@ -1,4 +1,4 @@
-import { Component, HostListener, inject, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, HostListener, inject, signal, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import {
   HasUnsavedChanges,
@@ -24,6 +24,7 @@ export type DashboardTab = 'resumen' | 'crear' | 'planes' | 'compras';
   ],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DashboardComponent implements HasUnsavedChanges {
   authService  = inject(AuthService);

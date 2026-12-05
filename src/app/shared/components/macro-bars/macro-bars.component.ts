@@ -1,4 +1,4 @@
-import { Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { MacroGoals } from '../../../core/models/app.models';
 
 interface MacroRow {
@@ -20,6 +20,7 @@ interface MacroRow {
   standalone: true,
   templateUrl: './macro-bars.component.html',
   styleUrl: './macro-bars.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MacroBarsComponent {
   totals = input.required<MacroGoals>();

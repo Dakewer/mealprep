@@ -1,4 +1,4 @@
-import { Component, HostListener, computed, inject, input, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, HostListener, computed, inject, input, viewChild } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
   HasUnsavedChanges,
@@ -23,6 +23,7 @@ import { PlanBuilderComponent } from '../plan-builder/plan-builder.component';
   ],
   templateUrl: './plan-edit.component.html',
   styleUrl: './plan-edit.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PlanEditComponent implements HasUnsavedChanges {
   private route  = inject(ActivatedRoute);

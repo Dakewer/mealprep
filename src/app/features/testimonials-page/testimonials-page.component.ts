@@ -1,4 +1,4 @@
-import { Component, signal, computed } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal, computed } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { RippleDirective } from '../../shared/directives/ripple.directive';
@@ -25,6 +25,7 @@ export interface UserStory {
   imports: [RouterLink, FormsModule, RippleDirective],
   templateUrl: './testimonials-page.component.html',
   styleUrl: './testimonials-page.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TestimonialsPageComponent {
   selectedCategory = signal<'all' | 'trabajo' | 'ahorro' | 'familia' | 'salud'>('all');
@@ -205,7 +206,7 @@ export class TestimonialsPageComponent {
     this.newKeyBenefit = '';
   }
 
-  getStars(rating: number): string[] {
-    return Array(rating).fill('★');
+  getStars(rating: number): number[] {
+    return Array.from({ length: rating }, (_, i) => i + 1);
   }
 }

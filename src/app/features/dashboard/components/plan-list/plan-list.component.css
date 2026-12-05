@@ -311,6 +311,7 @@
 /* Actions */
 .plan__actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
   margin-top: 0.5rem;
   padding-top: 0.75rem;
@@ -458,6 +459,10 @@
 
   .plans-search-box {
     max-width: 100%;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
   }
 
   .pagination {

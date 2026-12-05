@@ -37,8 +37,16 @@
 }
 
 .navbar__logo-icon {
-  font-size: 1.5rem;
-  line-height: 1;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-md);
+  background: rgba(34, 197, 94, 0.16);
+  border: 1px solid rgba(74, 222, 128, 0.35);
+  color: var(--clr-primary-400);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
 .navbar__logo-text {
@@ -85,6 +93,18 @@
   align-items: center;
   gap: 0.625rem;
   flex-shrink: 0;
+}
+
+.navbar__login-btn {
+  background-color: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+.navbar__login-btn:hover {
+  background-color: rgba(255, 255, 255, 0.22);
+  border-color: #ffffff;
+  color: #ffffff;
 }
 
 /* Hamburger */

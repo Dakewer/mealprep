@@ -1,4 +1,5 @@
 import {
+  ChangeDetectionStrategy,
   Component,
   DestroyRef,
   ElementRef,
@@ -35,6 +36,7 @@ let nextUploaderId = 0;
   imports: [RippleDirective],
   templateUrl: './file-uploader.component.html',
   styleUrl: './file-uploader.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FileUploaderComponent {
   private readonly filesApi = inject(FilesApiService);

@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { RealtimeService } from '../../core/services/realtime.service';
@@ -9,6 +9,7 @@ import { RippleDirective } from '../../shared/directives/ripple.directive';
   selector: 'app-private-layout',
   standalone: true,
   imports: [RouterOutlet, RouterLink, RouterLinkActive, RippleDirective, HasRoleDirective],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="private-shell">
       <header class="private-topbar">
@@ -363,6 +364,10 @@ import { RippleDirective } from '../../shared/directives/ripple.directive';
       }
       .private-nav {
         gap: 0.25rem;
+      }
+      .private-nav__link {
+        padding: 0.4rem 0.6rem;
+        font-size: 0.8125rem;
       }
     }
 
