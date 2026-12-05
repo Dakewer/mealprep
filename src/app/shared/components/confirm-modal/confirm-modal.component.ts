@@ -15,6 +15,8 @@ import { RippleDirective } from '../../directives/ripple.directive';
   imports: [RippleDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
+    <!-- El clic en el fondo es un atajo de ratón; con teclado se cierra con Escape (evento cancel). -->
+    <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
     <dialog
       #dialog
       class="confirm-dialog"
