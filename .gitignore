@@ -48,4 +48,11 @@ Thumbs.db
 
 # API simulada (json-server): copia local que se modifica al usar la app
 .env
+.env.e2e
 /api/db.json
+/api/uploads/
+
+# Reportes y artefactos de Playwright
+/playwright-report/
+/test-results/
+/blob-report/

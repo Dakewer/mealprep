@@ -195,6 +195,7 @@
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
+  min-width: 0;
 }
 
 /* B3 & B4: Attachments Gallery Section */
@@ -488,6 +489,7 @@
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
+  min-width: 0;
 }
 
 .macros-vs-goal-text {
@@ -641,6 +643,37 @@
 
 @media (max-width: 860px) {
   .detail-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .detail-topbar__container {
+    padding: 0.75rem 1rem;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .detail-main {
+    padding: 1rem 0.75rem 2rem;
+    gap: 1rem;
+  }
+
+  .breadcrumbs ol {
+    flex-wrap: wrap;
+  }
+
+  .plan-header-card,
+  .card {
+    padding: 1rem;
+  }
+
+  .plan-header-card__title {
+    font-size: 1.375rem;
+    word-break: break-word;
+  }
+
+  .attachments-grid {
     grid-template-columns: 1fr;
   }
 }

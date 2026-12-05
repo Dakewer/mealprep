@@ -212,6 +212,20 @@ import { RippleDirective } from '../../directives/ripple.directive';
         opacity: 1;
       }
     }
+
+    @media (max-width: 480px) {
+      .confirm-modal__content {
+        padding: 1.5rem 1.125rem 1.25rem;
+      }
+
+      .confirm-modal__actions {
+        flex-direction: column-reverse;
+      }
+
+      .modal-btn {
+        width: 100%;
+      }
+    }
   `],
 })
 export class ConfirmModalComponent {

@@ -28,6 +28,8 @@ import { RippleDirective } from '../../directives/ripple.directive';
  * validación en cliente (tipo y tamaño), vista previa, progreso real (`HttpEventType.UploadProgress`),
  * cancelación de subida en curso y control de estado sin conexión.
  */
+let nextUploaderId = 0;
+
 @Component({
   selector: 'app-file-uploader',
   standalone: true,
@@ -40,6 +42,9 @@ export class FileUploaderComponent {
   private readonly filesApi = inject(FilesApiService);
   private readonly notif = inject(NotificationService);
   private readonly destroyRef = inject(DestroyRef);
+
+  /** ID único accesible para asociar `<label for>` y `aria-describedby` en cada instancia. */
+  readonly inputId = `file-uploader-input-${++nextUploaderId}`;
 
   /** ID del plan al que se asociará el archivo subido. */
   readonly planId = input.required<string>();
@@ -94,6 +99,14 @@ export class FileUploaderComponent {
       !this.disabled() &&
       !this.isOffline(),
   );
+
+  /** Lista de IDs para `aria-describedby` (pista de formatos + errores activos). */
+  readonly describedByIds = computed(() => {
+    const ids = [`${this.inputId}-hint`];
+    if (this.validationError()) ids.push(`${this.inputId}-validation-error`);
+    if (this.uploadError()) ids.push(`${this.inputId}-upload-error`);
+    return ids.join(' ');
+  });
 
   private activeUploadSub: Subscription | null = null;
 
