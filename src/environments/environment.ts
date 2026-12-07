@@ -4,7 +4,7 @@
  */
 export const environment = {
   production: true,
-  apiBaseUrl: 'https://CAMBIAR-por-la-url-de-tu-api',
+  apiBaseUrl: 'https://mealprep-cpav.onrender.com',
   /** Canal WebSocket (mismo servidor que la API). Equivale a WS_URL de .env.example. */
-  wsUrl: 'wss://CAMBIAR-por-la-url-de-tu-api',
+  wsUrl: 'wss://mealprep-cpav.onrender.com',
 };
