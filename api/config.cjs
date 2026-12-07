@@ -19,7 +19,7 @@ module.exports = {
   port: Number(process.env.PORT) || 3000,
   dbFile: path.join(__dirname, 'db.json'),
   // Opcionales (no están en .env.example): orígenes CORS y retraso artificial para ver los estados de carga.
-  corsOrigins: (process.env.CORS_ORIGIN || 'http://localhost:4200').split(',').map(o => o.trim()),
+  corsOrigins: (process.env.CORS_ORIGIN || 'http://localhost:4200,https://mealprep1-eight.vercel.app').split(',').map(o => o.trim()),
   delayMs: Number(process.env.API_DELAY_MS) || 0,
   // Archivos adjuntos de los planes (opcionales: FILES_MAX_MB).
   uploadsDir: path.join(__dirname, 'uploads'),
