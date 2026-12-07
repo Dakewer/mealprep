@@ -1,14 +1,35 @@
 # Deficcitto (MealPrep)
 
-Aplicación web para planificar comidas: calcula tu TDEE y tus metas de macros, arma planes con ingredientes y genera la lista de compras. Proyecto académico en Angular 22 (componentes standalone, señales, formularios reactivos, Vitest).
+Aplicación web para planificar comidas: calcula tu TDEE y tus metas de macros, arma planes con ingredientes, adjunta fotos/PDFs en tiempo real y genera listas de compras. Proyecto académico en Angular 22 (componentes standalone, señales, formularios reactivos, Vitest y Playwright).
 
-**Equipo**
+- **URL pública (producción HTTPS):** https://mealprep1-eight.vercel.app
+- **API y WebSocket en producción:** `https://mealprep-cpav.onrender.com` · `wss://mealprep-cpav.onrender.com`
+- **Repositorio:** https://github.com/Dakewer/mealprep
+- **Presentación final:** [docs/presentacion.pdf](docs/presentacion.pdf) · **Documentación:** [documentacion.pdf](documentacion.pdf)
 
-| Integrante (GitHub) | Bloque de trabajo |
-|---|---|
-| [@Dakewer](https://github.com/Dakewer) | Datos, errores, documentación, backend, autenticación, archivos adjuntos y tiempo real |
-| [@Frijol75](https://github.com/Frijol75) | Lista, búsqueda, paginación, detalle y estados de interfaz |
-| [@LuisCacho-py](https://github.com/LuisCacho-py) | Formularios (alta, edición, login/registro), directivas de permisos (`*appHasRole`, `*appCanManage`) y manejo de 403 |
+### Usuarios de prueba
+
+| Correo | Contraseña | Rol | Permisos |
+|---|---|---|---|
+| `admin@deficcitto.com` | `Admin1234` | `admin` | Ve y gestiona todos los planes y accede a `/admin/usuarios`. |
+| `carlos@deficcitto.com` | `Carlos1234` | `user` | Dueño de los 12 planes semilla; solo ve, edita y borra sus propios planes (`/admin/usuarios` → `/403`). |
+
+### Integrantes del equipo
+
+| Integrante | GitHub | Responsabilidades principales |
+|---|---|---|
+| **David Páez** | [@Dakewer](https://github.com/Dakewer) | Backend Express + `json-server`, JWT/bcrypt, regla de dueño, archivos (`multer` + *magic bytes*), WebSocket (`ws`), servicios `core/`, interceptores, CI GitHub Actions, ESLint, cobertura y E2E sesión/permisos. |
+| **Jorge Moreno** | [@Frijol75](https://github.com/Frijol75) | Landing, layouts (`Public`, `Auth`, `Private`), lista con *debounce* y paginación, detalle, modal `<dialog>`, guards, vistas `/403`/`/404`/`/admin/usuarios`, tiempo real + galería de adjuntos, `OnPush`, `@defer`, accesibilidad WCAG AA, `375 px` y Lighthouse. |
+| **Luis Cacho** | [@LuisCacho-py](https://github.com/LuisCacho-py) | Páginas públicas, formularios reactivos y validadores, `unsavedChangesGuard`, directivas `*appHasRole`/`*appCanManage`, manejo de `403`, `FileUploaderComponent`, pruebas unitarias de formularios, E2E CRUD + archivos/realtime y configuración de despliegue Vercel/Render. |
+
+## Despliegue en producción (Entrega 6)
+
+- **Hosting frontend (Vercel):** desplegado automáticamente desde `main` en `https://mealprep1-eight.vercel.app` con HTTPS. Publica el build de producción (`npm run build` → `dist/MealPrep/browser`). El archivo `vercel.json` redirige todas las rutas (`/(.*)`) hacia `/index.html` con estado `200` para que recargar o abrir ligas directas (ej. `/dashboard/planes/plan-001`) funcione sin error `404`.
+- **Hosting backend (Render):** API REST, archivos y canal WebSocket seguro (`wss://`) publicados en `https://mealprep-cpav.onrender.com`.
+- **Configuración por ambiente sin secretos:** `src/environments/environment.ts` (producción) apunta únicamente a las URLs públicas de Render (`apiBaseUrl` y `wsUrl`), mientras `src/environments/environment.development.ts` lo reemplaza en `ng serve` apuntando a `localhost:3000`. Ningún secreto vive en el frontend; `JWT_SECRET` y las variables sensibles se configuran únicamente en el servidor (Render).
+- **CORS y autenticación en producción:** `api/config.cjs` autoriza el origen `https://mealprep1-eight.vercel.app` tanto en CORS HTTP (`Access-Control-Expose-Headers: X-Total-Count, Link`) como en la verificación de `Origin` del *handshake* WebSocket (`api/realtime.cjs`).
+- **Despliegue automático condicionado al CI:** cada PR y merge a `main` ejecuta `.github/workflows/ci.yml` (`npm ci` → `npm run lint` → `npm run build` → `npm run test:coverage`) antes de publicar la nueva versión.
+- **Limitación conocida del backend académico en Render gratuito:** `api/db.json` y `api/uploads/` residen en disco efímero y el servicio puede entrar en reposo tras inactividad; la transición a PostgreSQL + almacenamiento S3/R2 no requiere cambios en el frontend gracias al contrato de API.
 
 ## Cómo correrlo
 
@@ -543,9 +564,8 @@ Usan la API de este repositorio (`npm run api`, puerto 3000). Solo necesitan la 
 
 ## Problemas conocidos
 
-- `src/environments/environment.ts` todavía no tiene la URL pública de la API: hay que cambiar `apiBaseUrl` y `wsUrl` antes de desplegar.
-- Los reportes de Lighthouse del dashboard en `docs/lighthouse/` se generaron sin una API disponible, y la tabla de tamaños de bundle es anterior a la última integración. Falta repetir ambas mediciones.
-- Las limitaciones de autenticación están en la sección 4.7.
+- El disco de Render en plan gratuito es efímero (`api/db.json` y `api/uploads/` se reinician al redeploy o tras inactividad prolongada) y el servicio tarda ~30 s en despertar en frío. En una evolución productiva se migrarían a PostgreSQL + S3/R2.
+- Las limitaciones de autenticación están documentadas en la sección 4.7 (sin *refresh token*, sin revocación de JWT y almacenamiento en `localStorage`).
 
 ## 7. Estructura del proyecto
 
